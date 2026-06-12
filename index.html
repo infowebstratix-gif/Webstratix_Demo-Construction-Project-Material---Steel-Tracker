@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexTrack | Professional Construction Material & Cost Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root {
+            --primary-amber: #f59e0b;
+            --primary-dark: #1e293b;
+            --secondary-slate: #475569;
+            --bg-light: #f8fafc;
+            --card-border: #e2e8f0;
+            --success-green: #10b981;
+            --danger-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--primary-dark);
+            overflow-x: hidden;
+        }
+
+        /* Utility Styles */
+        .text-muted-custom { color: var(--secondary-slate); }
+        .bg-construction-dark { background-color: var(--primary-dark); }
+        
+        /* Navbar Customization */
+        .navbar {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border-bottom: 2px solid var(--primary-amber);
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+        }
+        .navbar-brand fw-extrabold {
+            letter-spacing: -0.5px;
+        }
+
+        /* Hero / Metric Section Banner */
+        .project-banner {
+            background: linear-gradient(135deg, #1e293bee 0%, #0f172acc 100%), url('https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=1920&auto=format&fit=crop') no-repeat center center/cover;
+            color: #ffffff;
+            padding: 40px 0;
+            border-bottom: 5px solid var(--primary-amber);
+        }
+
+        /* Custom KPI Dashboard Cards */
+        .metric-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            border-color: var(--primary-amber);
+        }
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+        .metric-card.amber::before { background-color: var(--primary-amber); }
+        .metric-card.green::before { background-color: var(--success-green); }
+        .metric-card.red::before { background-color: var(--danger-red); }
+        .metric-card.slate::before { background-color: var(--secondary-slate); }
+
+        /* Progress Bar Optimization */
+        .progress {
+            height: 10px;
+            border-radius: 50px;
+            background-color: #e2e8f0;
+        }
+        .progress-bar-animated-custom {
+            transition: width 1s ease-in-out;
+        }
+
+        /* Forms & Inputs styling */
+        .form-control, .form-select {
+            border: 1px solid var(--card-border);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-amber);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+            outline: none;
+        }
+
+        /* Custom Badges */
+        .badge-material {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        /* Structured Log Tables */
+        .table-responsive {
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            background: #ffffff;
+        }
+        .table thead th {
+            background-color: #f1f5f9;
+            color: var(--secondary-slate);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            padding: 16px;
+            border-bottom: 2px solid var(--card-border);
+        }
+        .table tbody td {
+            padding: 16px;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        /* Status Banner Alert */
+        .status-alert-box {
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        /* Animation Delays */
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-construction-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-extrabold d-flex align-items-center fs-4 text-white" href="#">
+                <i class="fas fa-hard-hat text-warning me-2 animate__animated animate__bounce"></i>
+                APEX<span class="text-warning">TRACK</span>
+            </a>
+            <div class="ms-auto d-flex align-items-center text-white-50 small">
+                <span class="d-none d-md-inline me-3"><i class="fas fa-building me-1"></i> Project: <strong>Tower Alpha - Phase 2</strong></span>
+                <span class="bg-secondary px-3 py-1 rounded-pill text-white font-monospace" id="liveClock">Loading Live Time...</span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="project-banner">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 animate__animated animate__fadeInLeft">
+                    <span class="badge bg-warning text-dark mb-2 fw-bold uppercase">Commercial Site Active Infrastructure</span>
+                    <h1 class="display-5 fw-bold mb-2">Live Material Supply & Cost Flow Ledger</h1>
+                    <p class="lead text-white-50 mb-0">Track real-time allocations for high-grade reinforcing steel rebar rods, industrial cement shipments, and brick unit volume metrics against strict global procurement constraints.</p>
+                </div>
+                <div class="col-lg-5 mt-4 mt-lg-0 animate__animated animate__fadeInRight">
+                    <div class="bg-white bg-opacity-10 p-4 rounded-3 backdrop-blur border border-white border-opacity-10 text-white">
+                        <h6 class="text-warning fw-bold mb-3"><i class="fas fa-sliders-h me-1"></i> Static Target Threshold Profiles</h6>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span>Project Budget Target Limit:</span>
+                            <span class="fw-bold text-white">$250,000.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span>Steel Limit Allocation Threshold:</span>
+                            <span class="fw-bold text-white">120.00 Tons</span>
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                            <span>Cement Allocation Threshold:</span>
+                            <span class="fw-bold text-white">5,000.00 Bags</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container my-5">
+
+        <div id="statusAlertWrapper" class="mb-4 animate__animated animate__fadeInUp">
+            </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp delay-1">
+                <div class="metric-card slate p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted-custom fw-semibold small">Cumulative Expenditure</span>
+                        <div class="bg-slate-100 p-2 rounded-3 text-secondary bg-light"><i class="fas fa-wallet fa-lg"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1" id="kpiTotalCost">$0.00</h3>
+                    <p class="text-muted-custom small mb-0">Total cost of incoming inventory logs</p>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp delay-2">
+                <div class="metric-card amber p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted-custom fw-semibold small">Reinforcing Steel Rods</span>
+                        <div class="bg-amber-100 p-2 rounded-3 text-warning bg-light"><i class="fas fa-cubes-harsh fa-lg"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1"><span id="kpiSteelWeight">0.00</span> <span class="fs-6 text-muted-custom">Tons</span></h3>
+                    <div class="d-flex align-items-center mt-2">
+                        <div class="progress w-100 me-2">
+                            <div id="progressSteelBar" class="progress-bar bg-warning progress-bar-striped progress-bar-animated progress-bar-animated-custom" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <span class="small fw-bold" id="progressSteelPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp delay-3">
+                <div class="metric-card green p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted-custom fw-semibold small">Portland Cement Supply</span>
+                        <div class="p-2 rounded-3 text-success bg-light"><i class="fas fa-box-open fa-lg"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1"><span id="kpiCementVolume">0.00</span> <span class="fs-6 text-muted-custom">Bags</span></h3>
+                    <div class="d-flex align-items-center mt-2">
+                        <div class="progress w-100 me-2">
+                            <div id="progressCementBar" class="progress-bar bg-success progress-bar-striped progress-bar-animated progress-bar-animated-custom" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <span class="small fw-bold" id="progressCementPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp delay-3">
+                <div class="metric-card red p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted-custom fw-semibold small">Masonry Clay Bricks</span>
+                        <div class="p-2 rounded-3 text-danger bg-light"><i class="fas fa-th-large fa-lg"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1"><span id="kpiBricksCount">0</span> <span class="fs-6 text-muted-custom">Pcs</span></h3>
+                    <p class="text-muted-custom small mb-0">Total volume count delivered to yard</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            
+            <div class="col-lg-4 animate__animated animate__fadeInLeft">
+                <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+                    <h4 class="fw-bold mb-1"><i class="fas fa-truck-loading text-warning me-2"></i>Supply Intake Manifest</h4>
+                    <p class="text-muted-custom small mb-4">Log incoming site deliveries below to automatically update tracking metrics.</p>
+                    
+                    <form id="materialIntakeForm" novalidate>
+                        <div class="mb-3">
+                            <label for="materialType" class="form-label fw-semibold small">Material Category Classification</label>
+                            <select class="form-select" id="materialType" required>
+                                <option value="" selected disabled>-- Select Material Category --</option>
+                                <option value="Steel">Reinforcing Steel Rods (Tons)</option>
+                                <option value="Cement">Portland Cement Bags (Count)</option>
+                                <option value="Bricks">Structural Brick Units (Count)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label id="quantityLabel" for="materialQuantity" class="form-label fw-semibold small">Delivery Quantity</label>
+                            <div class="input-group">
+                                <input type="number" step="any" min="0.01" class="form-control" id="materialQuantity" placeholder="Enter continuous value quantity" required>
+                                <span class="input-group-text bg-light text-muted-custom small" id="quantityAddon">Units</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="unitPrice" class="form-label fw-semibold small">Unit Purchase Cost (USD)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted-custom">$</span>
+                                <input type="number" step="0.01" min="0.01" class="form-control" id="unitPrice" placeholder="Price per single unit dimension" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="deliveryDate" class="form-label fw-semibold small">Delivery Timestamp Signature</label>
+                            <input type="date" class="form-control" id="deliveryDate" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100 py-3 rounded-3 fw-bold shadow-sm d-flex justify-content-center align-items-center">
+                            <i class="fas fa-plus-circle me-2 text-warning"></i> Commit Record to Ledger
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8 animate__animated animate__fadeInRight">
+                <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                        <div>
+                            <h4 class="fw-bold mb-1"><i class="fas fa-list-check text-warning me-2"></i>Chronological Manifest Audit Log</h4>
+                            <p class="text-muted-custom small mb-0">Verifiable tracking stream of structural component manifests captured on-site.</p>
+                        </div>
+                        <button id="clearLedgerBtn" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold"><i class="fas fa-trash-alt me-1"></i> Wipe Storage Data</button>
+                    </div>
+
+                    <ul class="nav nav-pills mb-3 gap-2" id="filterTabSystem" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active rounded-pill px-3 py-1 btn btn-sm fw-semibold" id="filter-all" onclick="filterLedger('All')">View Complete Manifest</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill px-3 py-1 btn btn-sm fw-semibold text-warning" id="filter-steel" onclick="filterLedger('Steel')"><i class="fas fa-circle small me-1 text-warning"></i> Steel Rods</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill px-3 py-1 btn btn-sm fw-semibold text-success" id="filter-cement" onclick="filterLedger('Cement')"><i class="fas fa-circle small me-1 text-success"></i> Cement Bags</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill px-3 py-1 btn btn-sm fw-semibold text-danger" id="filter-bricks" onclick="filterLedger('Bricks')"><i class="fas fa-circle small me-1 text-danger"></i> Brick Units</button>
+                        </li>
+                    </ul>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle text-nowrap" id="ledgerTable">
+                            <thead>
+                                <tr>
+                                    <th>Tracking UID</th>
+                                    <th>Timestamp</th>
+                                    <th>Material Designation</th>
+                                    <th class="text-end">Volume Quantity</th>
+                                    <th class="text-end">Base Unit Cost</th>
+                                    <th class="text-end">Aggregate Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerTableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="emptyStatePlaceholder" class="text-center py-5 d-none animate__animated animate__fadeIn">
+                        <i class="fas fa-folder-open text-muted-custom opacity-25 fa-3x mb-3"></i>
+                        <h6 class="fw-bold text-muted-custom">Operational Audit Records Clear</h6>
+                        <p class="text-muted-custom small mb-0">No raw material intake transactions detected across this node environment branch.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-construction-dark text-white-50 pt-5 pb-3 mt-5 border-top border-warning border-4">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <h5 class="text-white fw-bold mb-3"><i class="fas fa-hard-hat text-warning me-2"></i>APEX<span class="text-warning">TRACK</span> SYSTEM ARCHITECTURE</h5>
+                    <p class="small text-white-50">Providing high-fidelity material auditing controls, dynamic ledger streaming, structural yield validation metrics, and live budgetary performance parameters for complex civil construction worksites globally.</p>
+                </div>
+                <div class="col-md-3 ms-auto">
+                    <h6 class="text-white fw-bold mb-3">Active Threshold Limits</h6>
+                    <ul class="list-unstyled small text-white-50">
+                        <li class="mb-1"><i class="fas fa-shield-alt text-warning me-2"></i>Budget Cap: $250,000.00</li>
+                        <li class="mb-1"><i class="fas fa-shield-alt text-warning me-2"></i>Steel Cap: 120.00 Tons</li>
+                        <li class="mb-1"><i class="fas fa-shield-alt text-warning me-2"></i>Cement Cap: 5,000.00 Bags</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-secondary opacity-20">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 small">
+                <p class="mb-0">© 2026 ApexTrack Engineering Suite. Operational Infrastructure Terminal. All rights reserved.</p>
+                <p class="mb-0 text-white-50">Engineered with <span class="text-warning">Bootstrap 5</span> Framework Architecture</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // GLOBAL STATIC DESIGNATED APP CONFIGURATION LIMIT CRITERIA THRESHOLDS
+        const CRITICAL_TARGETS = {
+            maxBudgetLimit: 250000.00,
+            maxSteelAllocationTons: 120.00,
+            maxCementAllocationBags: 5000.00
+        };
+
+        // APPLICATION COMPONENT CORE RUNTIME DATABASE ENGINE RETRIEVAL LAYER (LocalStorage Based Persistence)
+        let primaryLogLedgerCollectionArray = JSON.parse(localStorage.getItem('apex_construction_ledger')) || [];
+        let currentActiveFilteringState = 'All';
+
+        // Initialization Pipeline Routine Event Hook Core Binding Hooks Initialization Hook Routine
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDefaultFormDateInputTimestamp();
+            executePrimaryAppRecomputationDataPipelines();
+            setupLiveClockTickerTask();
+            
+            // Register Reactive Forms Dynamic Field Context Layout State Modifiers
+            document.getElementById('materialType').addEventListener('change', reactiveIntakeFormFieldsModifierEngine);
+            document.getElementById('materialIntakeForm').addEventListener('submit', executeTransactionCommitPipelineAction);
+            document.getElementById('clearLedgerBtn').addEventListener('click', purgeLocalDataRepositoryEngineAction);
+        });
+
+        // Live Real-Time Continuous Clock Engine Task Method Routine
+        function setupLiveClockTickerTask() {
+            const clockNode = document.getElementById('liveClock');
+            const updateClockTimeAction = () => {
+                const currentDateTimeInstance = new Date();
+                clockNode.innerHTML = `<i class="fas fa-clock text-warning me-1"></i> ${currentDateTimeInstance.toLocaleString('en-US', { hour12: true })}`;
+            };
+            updateClockTimeAction();
+            setInterval(updateClockTimeAction, 1000);
+        }
+
+        // Sets dynamic form date field placeholder to the current timezone system calendar instance date configuration
+        function initializeDefaultFormDateInputTimestamp() {
+            const systemDateString = new Date().toISOString().split('T')[0];
+            document.getElementById('deliveryDate').value = systemDateString;
+        }
+
+        // Reactive Dynamic Context Form Fields UI/UX Modifier Structural Control Module
+        function reactiveIntakeFormFieldsModifierEngine(eventSelectorContext) {
+            const materialTypeSelectedValue = eventSelectorContext.target.value;
+            const quantityInputLabelNode = document.getElementById('quantityLabel');
+            const quantityFieldSuffixAddonNode = document.getElementById('quantityAddon');
+            
+            switch(materialTypeSelectedValue) {
+                case 'Steel':
+                    quantityInputLabelNode.textContent = "Reinforcing Bar Weight Load Volume Metric";
+                    quantityFieldSuffixAddonNode.textContent = "Tons";
+                    break;
+                case 'Cement':
+                    quantityInputLabelNode.textContent = "Portland Cement Bags Sacks Volume Intake Counter";
+                    quantityFieldSuffixAddonNode.textContent = "Bags";
+                    break;
+                case 'Bricks':
+                    quantityInputLabelNode.textContent = "Masonry Clay Block Unit Absolute Count Size";
+                    quantityFieldSuffixAddonNode.textContent = "Pcs";
+                    break;
+                default:
+                    quantityInputLabelNode.textContent = "Delivery Quantity";
+                    quantityFieldSuffixAddonNode.textContent = "Units";
+            }
+        }
+
+        // Core Pipeline Logic: Intercept Entry Interception, Sanitize Input Structures, Extract Inherent Data Metrics, Execute Calculation Formulas
+        function executeTransactionCommitPipelineAction(formSubmissionEvent) {
+            formSubmissionEvent.preventDefault();
+
+            const materialTypeNode = document.getElementById('materialType');
+            const quantityInputNode = document.getElementById('materialQuantity');
+            const unitPriceInputNode = document.getElementById('unitPrice');
+            const dateInputNode = document.getElementById('deliveryDate');
+
+            // Extraction Parsing Mechanics Routine Layer
+            const materialType = materialTypeNode.value;
+            const quantityValue = parseFloat(quantityInputNode.value);
+            const unitPriceValue = parseFloat(unitPriceInputNode.value);
+            const executionDate = dateInputNode.value;
+
+            // Runtime Exception Data Integrity Guards Verification Pipeline Interceptor
+            if (!materialType || isNaN(quantityValue) || quantityValue <= 0 || isNaN(unitPriceValue) || unitPriceValue <= 0 || !executionDate) {
+                alert("Procurement Validation Fault Event: Please enter verified positive input parameters across all available context fields.");
+                return;
+            }
+
+            // Calculation Core Algorithm Engine Formula Routine Layer
+            const totalAggregatedTransactionCostValue = quantityValue * unitPriceValue;
+            const operationalTrackingUIDHexToken = 'TX-' + Math.floor(100000 + Math.random() * 900000);
+
+            // Constructing Integrated Object Schema Domain Blueprint Object Mapper Element Instance
+            const newlyConstructedManifestLogObjectInstance = {
+                uid: operationalTrackingUIDHexToken,
+                timestamp: executionDate,
+                category: materialType,
+                volume: quantityValue,
+                rate: unitPriceValue,
+                aggregateCost: totalAggregatedTransactionCostValue
+            };
+
+            // Enforce Runtime Memory Vector Cache Array Stack Mutator Updates
+            primaryLogLedgerCollectionArray.unshift(newlyConstructedManifestLogObjectInstance);
+            localStorage.setItem('apex_construction_ledger', JSON.stringify(primaryLogLedgerCollectionArray));
+
+            // Execute UI Reset Actions Pipeline
+            document.getElementById('materialIntakeForm').reset();
+            initializeDefaultFormDateInputTimestamp();
+            reactiveIntakeFormFieldsModifierEngine({ target: { value: '' } });
+
+            // Recompute Application Matrix Values Pipeline Stack Trigger Call
+            executePrimaryAppRecomputationDataPipelines();
+        }
+
+        // Master App Recomputation & Synchronization Rendering Data Pipeline Stack Orchestrator Engine Routine Method
+        function executePrimaryAppRecomputationDataPipelines() {
+            // Context Tracking Variable Accumulators Definitions Block Core Variables Layout
+            let accruedTotalCostsMetricSum = 0.00;
+            let accruedSteelTonsMetricSum = 0.00;
+            let accruedCementBagsMetricSum = 0.00;
+            let accruedBricksUnitsMetricSum = 0;
+
+            // Run Complex Iterative Accumulation Analysis Routine Over Active Memory Stack Arrays
+            primaryLogLedgerCollectionArray.forEach(transactionRecordItemElement => {
+                accruedTotalCostsMetricSum += transactionRecordItemElement.aggregateCost;
+                
+                if (transactionRecordItemElement.category === 'Steel') {
+                    accruedSteelTonsMetricSum += transactionRecordItemElement.volume;
+                } else if (transactionRecordItemElement.category === 'Cement') {
+                    accruedCementBagsMetricSum += transactionRecordItemElement.volume;
+                } else if (transactionRecordItemElement.category === 'Bricks') {
+                    accruedBricksUnitsMetricSum += transactionRecordItemElement.volume;
+                }
+            });
+
+            // Perform Calculation Mapping for Metric Progression Visuals Controls Bars Widgets Elements
+            const targetCalculatedSteelPercentageAllocation = Math.min((accruedSteelTonsMetricSum / CRITICAL_TARGETS.maxSteelAllocationTons) * 100, 100);
+            const targetCalculatedCementPercentageAllocation = Math.min((accruedCementBagsMetricSum / CRITICAL_TARGETS.maxCementAllocationBags) * 100, 100);
+
+            // DOM Engine Core View Elements Text Syncing Routine Map Layer Actions
+            document.getElementById('kpiTotalCost').textContent = '$' + accruedTotalCostsMetricSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('kpiSteelWeight').textContent = accruedSteelTonsMetricSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('kpiCementVolume').textContent = accruedCementBagsMetricSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('kpiBricksCount').textContent = accruedBricksUnitsMetricSum.toLocaleString('en-US');
+
+            // DOM Engine Visual Progression Multi-Bars Attribute Sync Module Routine Map Execution
+            const steelProgressBarNode = document.getElementById('progressSteelBar');
+            steelProgressBarNode.style.width = `${targetCalculatedSteelPercentageAllocation}%`;
+            document.getElementById('progressSteelPercent').textContent = `${Math.round(targetCalculatedSteelPercentageAllocation)}%`;
+
+            const cementProgressBarNode = document.getElementById('progressCementBar');
+            cementProgressBarNode.style.width = `${targetCalculatedCementPercentageAllocation}%`;
+            document.getElementById('progressCementPercent').textContent = `${Math.round(targetCalculatedCementPercentageAllocation)}%`;
+
+            // Evaluate Safety Constraints Optimization Parameters Threshold Flags Layer Action Methods Rules Checkers
+            evaluateSafetyConstraintParametersAndAlertEngineViewLayout(accruedTotalCostsMetricSum, accruedSteelTonsMetricSum, accruedCementBagsMetricSum);
+
+            // Enforce Secondary Audit View Screen Filtering Actions Grid Renderers Map
+            renderDataLedgerGridTableSheetsViewEngine();
+        }
+
+        // Live Safety Constraint Dynamic Condition Matrix Evaluation and Notification View Injection Module Block Engine Method Routine
+        function evaluateSafetyConstraintParametersAndAlertEngineViewLayout(currentTotalSpendSum, currentSteelWeightSum, currentCementVolumeSum) {
+            const statusAlertTargetContainerNode = document.getElementById('statusAlertWrapper');
+            statusAlertTargetContainerNode.innerHTML = ''; // Purge initial interface blocks
+
+            let targetConditionTriggerStatusTypeString = 'OPTIMAL'; // Default State Parameter Map Value
+            let evaluationWarningMessageDetailsText = 'Site Operations Processing Normal. Active cost metrics and allocation dimensions fall well within target engineering margins.';
+            
+            const constraintExceededTrackerCollectionFlagArray = [];
+
+            // Operational Parameter Flag Evaluation Evaluators Matrix Checks
+            if (currentTotalSpendSum > CRITICAL_TARGETS.maxBudgetLimit) {
+                targetConditionTriggerStatusTypeString = 'CRITICAL_OVERFLOW';
+                constraintExceededTrackerCollectionFlagArray.push(`Project Operational Expenditure Budget Ceiling Limit Exceeded By: $${(currentTotalSpendSum - CRITICAL_TARGETS.maxBudgetLimit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+            }
+            if (currentSteelWeightSum > CRITICAL_TARGETS.maxSteelAllocationTons) {
+                targetConditionTriggerStatusTypeString = 'CRITICAL_OVERFLOW';
+                constraintExceededTrackerCollectionFlagArray.push(`Structural Reinforcing Steel Metric Load Over Allocation Allocation Margin Exceeded By: ${(currentSteelWeightSum - CRITICAL_TARGETS.maxSteelAllocationTons).toFixed(2)} Tons`);
+            }
+            if (currentCementVolumeSum > CRITICAL_TARGETS.maxCementAllocationBags) {
+                targetConditionTriggerStatusTypeString = 'CRITICAL_OVERFLOW';
+                constraintExceededTrackerCollectionFlagArray.push(`Portland Industrial Cement Storage Inventory Overflow Volumetric Strain Level Exceeded By: ${(currentCementVolumeSum - CRITICAL_TARGETS.maxCementAllocationBags).toLocaleString()} Bags`);
+            }
+
+            // Construct Alert Elements Context Component Base Interface Map Architecture
+            const dynamicGeneratedAlertBoxOuterComponentElement = document.createElement('div');
+            dynamicGeneratedAlertBoxOuterComponentElement.className = 'status-alert-box animate__animated animate__flash ';
+
+            if (targetConditionTriggerStatusTypeString === 'CRITICAL_OVERFLOW') {
+                dynamicGeneratedAlertBoxOuterComponentElement.className += 'bg-danger-subtle text-danger border border-danger-subtle';
+                
+                let dynamicListItemsAccumulatedStringTemplate = '<ul class="mb-0 mt-2 small text-dark">';
+                constraintExceededTrackerCollectionFlagArray.forEach(flagAlertString => {
+                    dynamicListItemsAccumulatedStringTemplate += `<li><strong>${flagAlertString}</strong></li>`;
+                });
+                dynamicListItemsAccumulatedStringTemplate += '</ul>';
+
+                dynamicGeneratedAlertBoxOuterComponentElement.innerHTML = `
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-exclamation-triangle fa-2x me-3 mt-1 text-danger"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0 text-danger">CRITICAL SPECIFICATION OVERFLOW ALARM ACTIVATED</h5>
+                            <p class="mb-0 small text-secondary mt-1">Worksite parameters have systematically broken past assigned site thresholds. Review procurement logs immediately.</p>
+                            ${dynamicListItemsAccumulatedStringTemplate}
+                        </div>
+                    </div>
+                `;
+            } else {
+                dynamicGeneratedAlertBoxOuterComponentElement.className += 'bg-success-subtle text-success border border-success-subtle';
+                dynamicGeneratedAlertBoxOuterComponentElement.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle fa-2x me-3 text-success"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0 text-success">PROJECT BUDGET STATUS: GOVERNED & SECURE</h5>
+                            <p class="mb-0 small text-muted-custom mt-1">${evaluationWarningMessageDetailsText}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            statusAlertTargetContainerNode.appendChild(dynamicGeneratedAlertBoxOuterComponentElement);
+        }
+
+        // Functional Context Filtering Module Layer Modifier Component Hook Engine
+        function filterLedger(selectedTargetFilterTypeString) {
+            currentActiveFilteringState = selectedTargetFilterTypeString;
+            
+            // Adjust Active Styling States of Layout Buttons Map Row Lists Elements
+            const navigationTabSelectorsListArray = document.querySelectorAll('#filterTabSystem .nav-link');
+            navigationTabSelectorsListArray.forEach(tabLinkNode => {
+                tabLinkNode.classList.remove('active');
+            });
+
+            const activationTargetIdMap = {
+                'All': 'filter-all',
+                'Steel': 'filter-steel',
+                'Cement': 'filter-cement',
+                'Bricks': 'filter-bricks'
+            };
+
+            document.getElementById(activationTargetIdMap[selectedTargetFilterTypeString]).classList.add('active');
+            
+            // Trigger View Array Re-Rendering Stream Pipe Task Routine
+            renderDataLedgerGridTableSheetsViewEngine();
+        }
+
+        // Structural Master Data Grid UI View Rendering Manifest Matrix Loop Parser Processing Method
+        function renderDataLedgerGridTableSheetsViewEngine() {
+            const tableBodyNodeReference = document.getElementById('ledgerTableBody');
+            const emptyStateComponentPlaceholderNodeReference = document.getElementById('emptyStatePlaceholder');
+            
+            // Wipe existing rows safely
+            tableBodyNodeReference.innerHTML = '';
+
+            // Execute Linear Lambda In-Line Query Array Sorting Logic Map Filter Processing Engine
+            const collectionDatasetArrayAfterFilteringEvaluations = primaryLogLedgerCollectionArray.filter(itemRecord => {
+                if (currentActiveFilteringState === 'All') return true;
+                return itemRecord.category === currentActiveFilteringState;
+            });
+
+            // Evaluate if data array returns empty state constraints criteria checks
+            if (collectionDatasetArrayAfterFilteringEvaluations.length === 0) {
+                document.getElementById('ledgerTable').classList.add('d-none');
+                emptyStateComponentPlaceholderNodeReference.classList.remove('d-none');
+                return;
+            }
+
+            // Normal Flow: Deactivate empty space banners, reactivate grid canvas layouts
+            document.getElementById('ledgerTable').classList.remove('d-none');
+            emptyStateComponentPlaceholderNodeReference.classList.add('d-none');
+
+            // Iterate array records and produce real physical interface dynamic table row elements structures layouts
+            collectionDatasetArrayAfterFilteringEvaluations.forEach(recordRowItem => {
+                const dynamicGeneratedTableRowNode = document.createElement('tr');
+                dynamicGeneratedTableRowNode.className = 'animate__animated animate__fadeInUp';
+
+                // Determine CSS Badging UI profiles mappings contexts values
+                let categoryColorThemeBadgeContextCSSString = '';
+                let volumeDimensionUnitSuffixString = '';
+
+                if (recordRowItem.category === 'Steel') {
+                    categoryColorThemeBadgeContextCSSString = 'bg-warning-subtle text-warning border border-warning';
+                    volumeDimensionUnitSuffixString = ' Tons';
+                } else if (recordRowItem.category === 'Cement') {
+                    categoryColorThemeBadgeContextCSSString = 'bg-success-subtle text-success border border-success';
+                    volumeDimensionUnitSuffixString = ' Bags';
+                } else if (recordRowItem.category === 'Bricks') {
+                    categoryColorThemeBadgeContextCSSString = 'bg-danger-subtle text-danger border border-danger';
+                    volumeDimensionUnitSuffixString = ' Pcs';
+                }
+
+                dynamicGeneratedTableRowNode.innerHTML = `
+                    <td><span class="font-monospace text-secondary fw-semibold">${recordRowItem.uid}</span></td>
+                    <td class="text-secondary small fw-medium">${recordRowItem.timestamp}</td>
+                    <td><span class="badge-material ${categoryColorThemeBadgeContextCSSString}">${recordRowItem.category}</span></td>
+                    <td class="text-end fw-bold">${recordRowItem.volume.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}${volumeDimensionUnitSuffixString}</td>
+                    <td class="text-end text-muted-custom font-monospace">$${recordRowItem.rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="text-end fw-extrabold font-monospace text-dark">$${recordRowItem.aggregateCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                `;
+
+                tableBodyNodeReference.appendChild(dynamicGeneratedTableRowNode);
+            });
+        }
+
+        // System Cache Cleanup and Hard Purge Utility Task Controller Engine Action Method Routine
+        function purgeLocalDataRepositoryEngineAction() {
+            if (confirm("SYSTEM DELETION COMMAND EVENT WARNING:\nYou are about to perform a hard absolute clear wipe over this active localized tracking node database instance session branch context environment.\n\nThis will completely purge all active ledger manifests permanently. Proceed with deletion task pipeline?")) {
+                primaryLogLedgerCollectionArray = [];
+                localStorage.removeItem('apex_construction_ledger');
+                executePrimaryAppRecomputationDataPipelines();
+            }
+        }
+    </script>
+</body>
+</html>
